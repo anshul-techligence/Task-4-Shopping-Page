@@ -1,16 +1,88 @@
-# React + Vite
+# 🛍 Shopping Cart App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A product listing and shopping cart built with React. Uses Context + useReducer for state management — no external libraries.
 
-Currently, two official plugins are available:
+Products are fetched from the [Fake Store API](https://fakestoreapi.com).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Browse products fetched from Fake Store API
+- Load more products (pagination via API limit)
+- Add items to cart
+- Update quantity or remove items from cart drawer
+- Running cart total that updates instantly
+- Checkout summary page with full order breakdown
+- Product cards are memoized with `React.memo` to prevent unnecessary re-renders
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech Stack
+
+- React 19
+- Vite
+- Context API + useReducer (no Redux, no Zustand)
+- Fake Store API
+
+---
+
+## Project Structure
+
+```
+src/
+├── context/
+│   └── CartContext.jsx      # useReducer cart logic + CartProvider
+├── hooks/
+│   ├── useCart.js           # addItem, removeItem, updateQty, total
+│   └── useProducts.js       # fetch products, load more, loading state
+├── components/
+│   ├── ProductCard.jsx      # React.memo — skips re-render on cart change
+│   └── CartDrawer.jsx       # sidebar with qty controls + total
+├── pages/
+│   └── CheckoutPage.jsx     # order summary table
+├── App.jsx                  # root component, page switching
+├── main.jsx                 # entry point
+└── index.css                # global styles
+```
+
+---
+
+## Getting Started
+
+```bash
+npm install
+npm run dev
+```
+
+App runs at `http://localhost:5173`
+
+---
+
+## How State Works
+
+All cart state lives in a single `CartContext` powered by `useReducer`.
+
+```
+CartContext (useReducer)
+    ├── ADD        → adds item or increments qty if already in cart
+    ├── REMOVE     → removes item by id
+    └── UPDATE_QTY → sets qty to a specific value
+```
+
+The `useCart` hook exposes `{ cart, addItem, removeItem, updateQty, total }` to any component — no prop drilling.
+
+---
+
+## Custom Hooks
+
+| Hook | What it does |
+|---|---|
+| `useCart` | Reads cart state and exposes cart actions via context |
+| `useProducts` | Fetches products from Fake Store API, manages loading/error/limit |
+
+---
+
+## Performance
+
+`ProductCard` is wrapped in `React.memo`. When an item is added to the cart, only the cart drawer re-renders — the product grid does not. Verified using React DevTools Profiler.
