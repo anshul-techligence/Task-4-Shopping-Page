@@ -1,4 +1,4 @@
-# 🛍 Shopping Cart App
+# Shopping Page
 
 A product listing and shopping cart built with React. Uses Context + useReducer for state management — no external libraries.
 
